@@ -1,0 +1,14 @@
+{
+  "name": "TwinPilot Agent Platform",
+  "runtime": {
+    "host": "127.0.0.1",
+    "port": 8000
+  },
+  "memory": {
+    "shortTermTurns": 20,
+    "longTerm": "local-state"
+  },
+  "channels": ["Web", "Microsoft Teams", "WhatsApp", "Email", "Mobile"],
+  "tools": ["search_knowledge", "create_ticket", "list_sales"],
+  "publish": ["Microsoft Foundry", "Version Registry"]
+}
