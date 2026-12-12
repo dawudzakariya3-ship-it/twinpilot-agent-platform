@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TwinPilot Agent Platform</title>
+  <style>
+    :root {
+      --ink: #1d2940;
+      --paper: #f4efdf;
+      --brass: #b89a62;
+      --brass-light: #d7c49c;
+      --rust: #a64f3c;
+      --teal: #315d61;
+      --line: rgba(29,41,64,.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(184,154,98,.15), transparent 24rem),
+        radial-gradient(circle at 85% 80%, rgba(49,93,97,.10), transparent 28rem),
+        repeating-linear-gradient(0deg, rgba(29,41,64,.018) 0, rgba(29,41,64,.018) 1px, transparent 1px, transparent 4px),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 56px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px; padding: 12px 0 18px;
+      border-bottom: 1px solid var(--ink); position: relative;
+    }
+    header::after {
+      content: ""; position: absolute; left: 0; bottom: -4px;
+      width: 160px; height: 2px; background: var(--rust);
+    }
+    .eyebrow, .step {
+      margin: 0 0 5px; color: var(--rust);
+      font-size: 11px; font-weight: 800; letter-spacing: 2.4px;
+    }
+    h1 {
+      margin: 0; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px,4vw,44px); letter-spacing: -1.5px;
+    }
+    h2 {
+      margin: 4px 0 18px; font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+    }
+    .status {
+      padding: 9px 13px; border: 1px solid rgba(79,113,86,.38);
+      border-radius: 3px; background: rgba(79,113,86,.08);
+      color: #4f7156; font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px; font-style: italic;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel {
+      min-height: 480px; padding: 26px; border: 1px solid var(--line);
+      border-radius: 2px; position: relative; overflow: hidden;
+      box-shadow: 0 14px 34px rgba(52,43,29,.10), inset 0 0 0 5px rgba(255,255,255,.23);
+    }
+    .panel::before {
+      content: ""; position: absolute; inset: 9px;
+      border: 1px solid rgba(184,154,98,.28); pointer-events: none;
+    }
+    .build-panel {
+      background: linear-gradient(145deg, rgba(184,154,98,.12), transparent 55%), #ece5d2;
+    }
+    .runtime-panel {
+      background: linear-gradient(145deg, rgba(49,93,97,.10), transparent 55%), #dbe3d8;
+    }
+    label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+    textarea, input, select {
+      width: 100%; border: 1px solid rgba(29,41,64,.32); border-radius: 2px;
+      background: rgba(255,253,247,.82); color: var(--ink);
+      font: inherit; padding: 12px; outline: none;
+      box-shadow: inset 0 1px 3px rgba(29,41,64,.06);
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--brass); box-shadow: 0 0 0 3px rgba(184,154,98,.16);
+    }
+    button {
+      margin-top: 12px; border: 1px solid var(--ink); border-radius: 2px;
+      background: var(--ink); color: white;
+      font-family: Georgia, "Times New Roman", serif; font-size: 14px;
+      font-weight: 700; padding: 12px 16px; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--brass-light);
+    }
+    button:hover {
+      background: var(--teal); transform: translate(-1px,-1px);
+      box-shadow: 6px 6px 0 var(--brass-light);
+    }
+    .result {
+      margin-top: 16px; max-height: 230px; overflow: auto;
+      border: 1px solid rgba(29,41,64,.12); border-radius: 2px;
+      background: rgba(255,253,247,.78); font-size: 13px; white-space: pre-wrap;
+    }
+    .result:empty { display: none; }
+    .result-inner { padding: 12px; }
+    .pipeline {
+      display: grid; grid-template-columns: repeat(5,1fr); gap: 8px;
+      margin-top: 16px; padding: 14px; border: 1px solid var(--line);
+      border-radius: 2px; background: rgba(255,253,247,.68);
+      box-shadow: 0 8px 24px rgba(52,43,29,.06);
+    }
+    .pipeline div {
+      display: flex; flex-direction: column; min-height: 74px;
+      justify-content: center; padding: 10px;
+      border-right: 1px solid var(--brass-light);
+    }
+    .pipeline div:last-child { border-right: 0; }
+    .pipeline strong { font-family: Georgia,"Times New Roman",serif; font-size: 13px; }
+    .pipeline span { margin-top: 5px; color: #69705f; font-size: 11px; }
+    @media (max-width:760px) {
+      .grid,.pipeline { grid-template-columns: 1fr; }
+      .pipeline div { border-right: 0; border-bottom: 1px solid var(--brass-light); }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">TWINPILOT AGENT PLATFORM</p>
+        <h1>Coding Twin + Runtime Twin</h1>
+      </div>
+      <span id="health" class="status">Checking...</span>
+    </header>
+
+    <section class="grid">
+      <article class="panel build-panel">
+        <p class="step">BUILD TIME</p>
+        <h2>1. Coding Agent</h2>
+        <label for="requirement">Requirement</label>
+        <textarea id="requirement" rows="4">Build a support agent that can search knowledge and create tickets.</textarea>
+        <button id="buildButton">Run build pipeline</button>
+        <div id="buildResult" class="result"></div>
+      </article>
+
+      <article class="panel runtime-panel">
+        <p class="step">RUN TIME</p>
+        <h2>2. Runtime Agent</h2>
+        <label for="channel">Channel</label>
+        <select id="channel">
+          <option>Web</option>
+          <option>Microsoft Teams</option>
+          <option>WhatsApp</option>
+          <option>Email</option>
+          <option>Mobile / SMS</option>
+        </select>
+        <label for="message">Message</label>
+        <input id="message" value="Search knowledge for login failure">
+        <button id="sendButton">Send to agent</button>
+        <div id="chatResult" class="result"></div>
+      </article>
+    </section>
+
+    <section class="pipeline">
+      <div><strong>Users & Channels</strong><span>Web, Teams, WhatsApp, Email, Mobile</span></div>
+      <div><strong>Runtime Agent</strong><span>Understand, plan, call tools, act</span></div>
+      <div><strong>Tools & Integrations</strong><span>Knowledge, MCP, APIs, enterprise systems</span></div>
+      <div><strong>Memory & State</strong><span>Conversation and shared state</span></div>
+      <div><strong>Actions & Outcomes</strong><span>Tickets, reports, notifications, updates</span></div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
